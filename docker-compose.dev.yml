@@ -1,0 +1,24 @@
+services:
+  ai-assistant-dev:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.dev
+    ports:
+      - "8000:8000"
+      - "5678:5678" # Debug port
+    environment:
+      - ENVIRONMENT=development
+      - LOG_LEVEL=DEBUG
+      - PYTHONPATH=/app/src
+    volumes:
+      - .:/app
+      - ./config:/app/config
+    command: python -m debugpy --listen 0.0.0.0:5678 --wait-for-client src/main.py
+    restart: "no"
+    depends_on:
+      - redis-dev
+
+  redis-dev:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
